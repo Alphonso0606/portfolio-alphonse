@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Mail, Phone, Linkedin, MapPin, Send, CheckCircle, Download, Loader2, AlertCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
-// 🔑 Remplace ces 3 valeurs par tes identifiants EmailJS
-const EMAILJS_SERVICE_ID = 'service_0irvckj';
-const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
-const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY';
+// 🔑 Clés chargées depuis .env.local (ne jamais hardcoder ici !)
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -316,8 +316,8 @@ const Contact = () => {
                                 Consultez mon parcours complet et mes compétences techniques détaillées.
                             </p>
                             <a
-                                href="/cv_Alphonse_Sorel_Evini_Ngoua.pdf"
-                                download="cv_Alphonse_Sorel_Evini_Ngoua.pdf"
+                                href="/cv-alphonse-sorel.pdf"
+                                download="CV_Alphonse_Sorel_Evini_Ngoua.pdf"
                                 className="btn-primary w-full flex items-center justify-center gap-2 text-sm"
                             >
                                 <Download size={18} />
