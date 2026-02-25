@@ -7,7 +7,8 @@ import {
     SiJavascript, SiHtml5, SiCss3, SiTailwindcss, SiNextdotjs, SiVercel,
     SiFramer, SiThreedotjs, SiGit,
     SiCodeigniter, SiCisco,
-    SiPhp, SiLangchain
+    SiPhp, SiLangchain,
+    SiTensorflow, SiKeras, SiNumpy, SiPandas, SiOpencv,SiScikitlearn
 } from 'react-icons/si';
 import { FaDatabase, FaNetworkWired, FaShieldAlt, FaServer, FaCog, FaJava, FaWindows, FaTerminal } from 'react-icons/fa';
 
@@ -77,6 +78,14 @@ const getTechIcon = (tech: string) => {
         'DHCP': FaServer, 'Active Directory': FaWindows, 'GPO': FaWindows,
         'ChromaDB': FaDatabase, 'Ollama': FaCog, 'WebSocket': FaNetworkWired,
         'Lenis': FaCog,
+        'TensorFlow': SiTensorflow,
+        'Keras': SiKeras,
+        'NumPy': SiNumpy,
+        'Pandas': SiPandas,
+        'Matplotlib': SiPython,
+        'Seaborn': SiPython,
+        'OpenCV': SiOpencv,
+        'Scikit-learn': SiScikitlearn,
     };
     const Icon = iconMap[tech];
     const color = techColors[tech];

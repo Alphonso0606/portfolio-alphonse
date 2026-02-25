@@ -155,6 +155,43 @@ const Projects = () => {
             color: 'from-accent-cyan to-accent-green',
             featured: false,
         },
+        {
+            id: 9,
+            title: 'CNN Classification MNIST - Deep Learning',
+            category: 'AI & Machine Learning',
+            description: 'Réseau de neurones convolutif (CNN) pour la reconnaissance de chiffres manuscrits avec TensorFlow/Keras.',
+            longDescription: 'Modèle CNN avec 2 couches convolutives, max pooling, dropout et dense layers. Architecture optimisée : Conv2D(32) → MaxPooling → Conv2D(64) → MaxPooling → Flatten → Dense(128) → Dropout(0.5) → Softmax(10). Early stopping pour éviter le surapprentissage.',
+            tech: ['TensorFlow', 'Keras', 'Python', 'NumPy', 'Pandas', 'Matplotlib', 'Seaborn', 'OpenCV'],
+            metrics: [
+                { label: 'Accuracy', value: '98%+' },
+                { label: 'Dataset', value: '70K' },
+                { label: 'Epochs', value: '<20' },
+            ],
+            impact: 'Reconnaissance de chiffres manuscrits avec 98%+ de précision grâce à l\'architecture CNN optimisée',
+            image: '/projects/cnn-mnist.png',
+            github: 'https://colab.research.google.com/drive/1L3s030oZNCyL64MLnbkB8heYL8upJ9bb?usp=sharing',
+            color: 'from-accent-purple to-primary',
+            featured: true,
+        },
+        {
+            id: 10,
+            title: 'Détection de Tumeurs Cérébrales - CNN Médical',
+            category: 'AI & Machine Learning',
+            description: 'Classification automatisée de tumeurs cérébrales (gliome, méningiome, hypophyse) à partir d\'IRM avec deep learning.',
+            longDescription: 'Système de diagnostic assisté par CNN pour classifier 4 types de tumeurs cérébrales à partir d\'images IRM. Pipeline complet : recadrage automatique, normalisation, augmentation de données, architecture CNN profonde (5 couches Conv2D), callbacks (EarlyStopping, ReduceLROnPlateau), évaluation avec courbes ROC multi-classes.',
+            tech: ['TensorFlow', 'Keras', 'Python', 'OpenCV', 'NumPy', 'Matplotlib', 'Seaborn', 'Scikit-learn'],
+            metrics: [
+                { label: 'Accuracy', value: '95%+' },
+                { label: 'Classes', value: '4' },
+                { label: 'Images', value: '3K+' },
+            ],
+            impact: 'Diagnostic automatisé de tumeurs cérébrales avec 95%+ de précision pour assister les radiologues dans l\'analyse IRM',
+            image: '/projects/brain-tumor-cnn-fixed.png',
+            github: 'https://colab.research.google.com/drive/18epU57kBP_OWAPWbSAsm5D35PqMnRDXx?usp=sharing',
+            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_ia-deeplearning-santaez-activity-7334334049819283456-eAaH?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
+            color: 'from-secondary to-accent-purple',
+            featured: true,
+        },
     ];
 
     const containerVariants = {
