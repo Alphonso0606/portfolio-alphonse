@@ -316,7 +316,7 @@ const Contact = () => {
                                 Consultez mon parcours complet et mes compétences techniques détaillées.
                             </p>
                             <a
-                                href="/cv-alphonse-sorel.pdf"
+                                href="/cv_Alphonse_Sorel_Evini_Ngoua.pdf"
                                 download="CV_Alphonse_Sorel_Evini_Ngoua.pdf"
                                 className="btn-primary w-full flex items-center justify-center gap-2 text-sm"
                             >
