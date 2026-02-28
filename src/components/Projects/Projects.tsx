@@ -192,6 +192,24 @@ const Projects = () => {
             color: 'from-secondary to-accent-purple',
             featured: true,
         },
+        {
+            id: 11,
+            title: 'SOC Lab - Détection de Malware avec Wazuh & Sysmon',
+            category: 'Cybersecurity & Monitoring',
+            description: 'Architecture de détection de menaces comportementales avec SIEM Wazuh, télémétrie avancée Sysmon et corrélation d\'événements.',
+            longDescription: 'Lab cybersécurité complet simulant un SOC : déploiement Wazuh Manager (Ubuntu) + Agent + Sysmon (Windows) sous VMware. Pipeline de détection : collecte logs avancés (création processus, connexions réseau, registre), analyse comportementale, corrélation multi-événements, alerting automatique (brute force, PowerShell suspect). Architecture agent → manager → indexer (OpenSearch).',
+            tech: ['Wazuh', 'Sysmon', 'OpenSearch', 'VMware', 'Ubuntu', 'Windows Server', 'PowerShell', 'SIEM', 'Blue Team'],
+            metrics: [
+                { label: 'Detection Rate', value: '95%+' },
+                { label: 'Log Sources', value: '10+' },
+                { label: 'MTTR', value: '<5min' },
+            ],
+            impact: 'Détection comportementale de menaces avec corrélation automatique d\'événements et réduction du temps de réponse à <5min',
+            image: '/projects/wazuh-soc.png',
+            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_cybersaezcuritaez-blueteam-soc-activity-7433320541085884416-QxwQ?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
+            color: 'from-accent-purple to-secondary',
+            featured: true,
+        },
     ];
 
     const containerVariants = {
