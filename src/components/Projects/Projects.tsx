@@ -210,6 +210,25 @@ const Projects = () => {
             color: 'from-accent-purple to-secondary',
             featured: true,
         },
+        {
+            id: 12,
+            title: 'Pipeline ML - Détection de Malwares EMBER 2018',
+            category: 'AI & Machine Learning',
+            description: 'Pipeline complet de détection de malwares par analyse statique de fichiers PE, entraîné sur 600 000 samples réels du benchmark EMBER 2018.',
+            longDescription: 'Pipeline end-to-end : extraction de 36 features PE (entropie, imports, sections, ratios dérivés), preprocessing sans data leakage, validation croisée stratifiée 5 folds, LightGBM avec threshold calibré par F2-score sous contrainte FPR, analyse SHAP pour l\'explainabilité. AUC-ROC 0.984, recall malwares 96%, 1.98% de faux négatifs sur 10 000 samples de test.',
+            tech: ['Python', 'LightGBM', 'SHAP', 'Scikit-learn', 'Pandas', 'NumPy', 'Google Colab', 'EMBER 2018'],
+            metrics: [
+                { label: 'AUC-ROC', value: '0.984' },
+                { label: 'Recall', value: '96%' },
+                { label: 'Samples', value: '600K' },
+            ],
+            impact: 'Détection statique de malwares avec 96% de recall et pipeline production-ready avec calibration du threshold selon les contraintes métier SOC',
+            image: '/projects/roc_curve.png',
+            github: 'https://colab.research.google.com/drive/1qqyyw1_0NfpiyOQLIOUsvQbYe3_U7sxB?usp=sharing',
+            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_machinelearning-cybersecurity-malwaredetection-activity-7436305984085647360-G8fl?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
+            color: 'from-accent-green to-accent-purple',
+            featured: true,
+        },
     ];
 
     const containerVariants = {

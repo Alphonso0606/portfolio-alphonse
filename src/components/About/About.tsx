@@ -36,7 +36,7 @@ const About = () => {
             description: 'Plateforme de réservation touristique avec architecture microservices et paiement sécurisé.',
         },
         {
-            year: 'Fév 2026',
+            year: 'Mars 2026',
             title: 'Stage PFE',
             institution: 'À définir',
             location: 'Votre entreprise ?',
@@ -110,7 +110,7 @@ const About = () => {
                             audit IT, conseil en transformation digitale, systèmes financiers, infrastructures publiques.
                         </p>
                         <p className="text-lg text-text-primary font-medium">
-                            Actuellement en recherche de <span className="gradient-text">stage PFE (février 2026)</span> pour
+                            Actuellement en recherche de <span className="gradient-text">stage PFE (mars 2026)</span> pour
                             mettre mes compétences au service d'un environnement exigeant.
                         </p>
                     </div>

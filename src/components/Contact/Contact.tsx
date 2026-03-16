@@ -90,7 +90,7 @@ const Contact = () => {
     ];
 
     const availability = [
-        { label: 'Disponibilité', value: 'Février 2026' },
+        { label: 'Disponibilité', value: 'Mars 2026' },
         { label: 'Type de stage', value: 'Stage PFE (4-6 mois)' },
         { label: 'Mobilité', value: 'Maroc, Gabon, International' },
         { label: 'Domaines', value: 'Audit, Conseil, Finance, Big Data' },
@@ -118,7 +118,7 @@ const Contact = () => {
                     </h2>
                     <p className="text-base md:text-xl text-text-secondary max-w-2xl mx-auto">
                         Vous cherchez un ingénieur Full-Stack, Big Data ou systèmes distribués ?
-                        Je suis disponible pour un stage PFE à partir de février 2026.
+                        Je suis disponible pour un stage PFE à partir de Mars 2026.
                     </p>
                 </motion.div>
 
