@@ -1,320 +1,198 @@
-import { motion } from 'framer-motion';
-import { ExternalLink, Github } from 'lucide-react';
-import ProjectCard from './ProjectCard';
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+import SectionHead from '../SectionHead';
+import { DOMAINS, Domain, Project, projects } from '../../data/projects';
+
+/** Vignette de remplacement : un plan coté, quand le projet n'a pas de capture. */
+const PlanThumb = ({ project }: { project: Project }) => (
+    <div className="blueprint relative flex h-full w-full items-center justify-center bg-ink-100">
+        <svg viewBox="0 0 200 120" className="w-2/3 max-w-[16rem]" aria-hidden="true">
+            <rect x="20" y="20" width="160" height="80" fill="none" stroke="#3A2459" />
+            <rect x="35" y="35" width="50" height="50" fill="#2B104D" stroke="#D4A52C" />
+            <rect x="100" y="35" width="65" height="22" fill="none" stroke="#1677FF" />
+            <rect x="100" y="63" width="65" height="22" fill="none" stroke="#1677FF" />
+            <path d="M85 60 H100" stroke="#1677FF" />
+            <path d="M20 110 V114 M20 112 H180 M180 110 V114" stroke="#6E6386" />
+        </svg>
+        <span className="absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-widest text-paper-faint">
+            {project.code}
+        </span>
+    </div>
+);
+
+const Thumb = ({ project, className = '' }: { project: Project; className?: string }) => (
+    <div className={`overflow-hidden border border-violet-line bg-ink-100 ${className}`}>
+        {project.image ? (
+            <img
+                src={project.image}
+                alt={`Aperçu : ${project.title}`}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+        ) : (
+            <PlanThumb project={project} />
+        )}
+    </div>
+);
+
+const Links = ({ project }: { project: Project }) =>
+    project.links.length ? (
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {project.links.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-blue-light hover:text-paper">
+                    {l.label} <ArrowUpRight size={14} />
+                </a>
+            ))}
+        </div>
+    ) : null;
+
+const Meta = ({ project }: { project: Project }) => (
+    <p className="label flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="text-gold">{project.code}</span>
+        <span>{project.year}</span>
+        <span className="text-paper-faint/60">/</span>
+        <span>{project.context}</span>
+    </p>
+);
+
+const Featured = ({ project, flip }: { project: Project; flip: boolean }) => (
+    <motion.article
+        layout
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-80px' }}
+        transition={{ duration: 0.6 }}
+        className="group grid items-center gap-8 lg:grid-cols-2 lg:gap-14"
+    >
+        <Thumb project={project} className={`aspect-[16/10] ${flip ? 'lg:order-2' : ''}`} />
+        <div>
+            <Meta project={project} />
+            <h3 className="mt-3 font-display text-3xl leading-tight md:text-4xl">{project.title}</h3>
+            <p className="mt-4 leading-relaxed text-paper-muted">{project.summary}</p>
+            <ul className="mt-5 space-y-2 text-sm text-paper-muted">
+                {project.details.map((d) => (
+                    <li key={d} className="grid grid-cols-[1rem_1fr] gap-2">
+                        <span className="mt-[0.55rem] h-px w-3 bg-gold" />
+                        <span>{d}</span>
+                    </li>
+                ))}
+            </ul>
+            {project.figures && (
+                <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-violet-line pt-5">
+                    {project.figures.map((f) => (
+                        <div key={f.label}>
+                            <dt className="label">{f.label}</dt>
+                            <dd className="mt-1 font-display text-2xl text-gold">{f.value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            <p className="mt-5 font-mono text-xs leading-relaxed text-paper-faint">{project.stack.join(' · ')}</p>
+            <div className="mt-5">
+                <Links project={project} />
+            </div>
+        </div>
+    </motion.article>
+);
+
+const Compact = ({ project }: { project: Project }) => (
+    <motion.article
+        layout
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.35 }}
+        className="group flex flex-col border border-violet-line bg-ink-100/60 p-4 transition-colors hover:border-violet-light"
+    >
+        <Thumb project={project} className="aspect-[16/9]" />
+        <div className="flex flex-1 flex-col px-1 pt-5">
+            <Meta project={project} />
+            <h3 className="mt-2 font-display text-xl leading-snug">{project.title}</h3>
+            <p className="mt-3 flex-1 text-sm leading-relaxed text-paper-muted">{project.summary}</p>
+            {project.figures && (
+                <p className="mt-4 flex flex-wrap gap-x-4 text-sm">
+                    {project.figures.map((f) => (
+                        <span key={f.label}>
+                            <span className="text-gold">{f.value}</span> <span className="text-paper-faint">{f.label}</span>
+                        </span>
+                    ))}
+                </p>
+            )}
+            <p className="mt-4 font-mono text-[11px] leading-relaxed text-paper-faint">{project.stack.join(' · ')}</p>
+            <div className="mt-4">
+                <Links project={project} />
+            </div>
+        </div>
+    </motion.article>
+);
 
 const Projects = () => {
-    const projects = [
-        {
-            id: 1,
-            title: 'Dashboard Big Data - Trafic Routier',
-            category: 'Big Data & Analytics',
-            description: 'Système de surveillance urbaine intelligent avec traitement distribué en temps réel.',
-            longDescription: 'Chaîne Big Data complète pour l\'analyse du trafic urbain avec ingestion de données temps réel, traitement distribué, et visualisation interactive des KPI.',
-            tech: ['Apache Spark', 'Hadoop HDFS', 'Cassandra', 'Flask', 'Streamlit', 'Docker'],
-            metrics: [
-                { label: 'Events/jour', value: '0+' },
-                { label: 'Nodes Spark', value: '3' },
-                { label: 'API Latency', value: '200ms' },
-            ],
-            impact: 'Réduction de 40% du temps d\'analyse des congestions',
-            image: '/projects/bigdata-dashboard.png',
-            github: '#',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_bigdata-dataengineering-apachespark-activity-7413298811898486784-Z1W3?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-primary to-accent-cyan',
-            featured: true,
-        },
-        {
-            id: 2,
-            title: 'Infrastructure Réseau VLAN Entreprise',
-            category: 'Infrastructure & Security',
-            description: 'Architecture réseau d\'entreprise sécurisée avec segmentation VLAN complète.',
-            longDescription: 'Conception et déploiement d\'une infrastructure réseau multi-couches avec segmentation VLAN, routage inter-VLAN, et politiques de sécurité granulaires.',
-            tech: ['Cisco Packet Tracer', 'VLAN', 'ACL', 'NAT', 'Firewall', 'DHCP/DNS'],
-            metrics: [
-                { label: 'VLANs', value: '5' },
-                { label: 'Règles ACL', value: '20+' },
-                { label: 'Uptime', value: '99.9%' },
-            ],
-            impact: 'Isolation complète des flux financiers sensibles',
-            image: '/projects/vlan-infrastructure.png',
-            github: '#',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_networking-vlan-cisco-activity-7403148163613728768-hlMG?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-secondary to-accent-purple',
-            featured: true,
-        },
-        {
-            id: 3,
-            title: 'Plateforme Microservices de Recrutement',
-            category: 'Backend Architecture',
-            description: 'Application de recrutement avec architecture microservices et matching intelligent.',
-            longDescription: 'Plateforme distribuée avec services d\'authentification, gestion candidatures, matching automatique candidat-poste, et API REST complète.',
-            tech: ['Spring Boot', 'MySQL', 'JWT', 'REST API', 'Maven', 'Git'],
-            metrics: [
-                { label: 'Services', value: '4+' },
-                { label: 'Endpoints', value: '10+' },
-                { label: 'Match Rate', value: '85%' },
-            ],
-            impact: 'Automatisation du processus de matching avec algorithme intelligent',
-            image: '/projects/microservices-recruitment.png',
-            github: 'https://github.com/Alphonso0606/recrute_backend.git',
-            demo: '#',
-            color: 'from-accent-cyan to-accent-green',
-            featured: true,
-        },
-        {
-            id: 4,
-            title: 'Active Directory + GPO Windows Server',
-            category: 'System Administration',
-            description: 'Déploiement complet d\'Active Directory avec DNS, DHCP et politiques de groupe.',
-            longDescription: 'Infrastructure Windows Server 2022 complète avec gestion centralisée des identités, déploiement automatisé via GPO, et sécurisation avancée.',
-            tech: ['Windows Server 2022', 'Active Directory', 'DNS', 'DHCP', 'GPO', 'PowerShell'],
-            metrics: [
-                { label: 'Users', value: '0+' },
-                { label: 'GPO Policies', value: '0+' },
-                { label: 'OUs', value: '0+' },
-            ],
-            impact: 'Gestion centralisée et sécurisée de l\'infrastructure IT',
-            image: '/projects/active-directory.jpg',
-            demo: '#',
-            color: 'from-accent-purple to-primary',
-            featured: false,
-        },
-        {
-            id: 5,
-            title: 'Plateforme Touristique - 2msynergy',
-            category: 'Full-Stack Development',
-            description: 'Application web de réservation touristique avec paiement sécurisé intégré.',
-            longDescription: 'Plateforme complète permettant la réservation d\'appartements, location de voitures et voyages organisés avec système de paiement sécurisé et dashboard admin.',
-            tech: ['CodeIgniter', 'MySQL'],
-            metrics: [
-                { label: 'Modules', value: '3' },
-                { label: 'Transactions', value: 'Sécurisé' },
-                { label: 'Users', value: '0+' },
-            ],
-            impact: 'Digitalisation complète du processus de réservation touristique',
-            image: '/projects/tourism-platform.jpg',
-            github: '#',
-            demo: '#',
-            color: 'from-secondary to-primary',
-            featured: false,
-        },
-        {
-            id: 6,
-            title: 'MemoClass - Assistant Pédagogique RAG',
-            category: 'AI & Machine Learning',
-            description: 'Assistant pédagogique intelligent qui transforme des documents de cours en base de connaissances interrogeable par IA.',
-            longDescription: 'Architecture microservices dockerisée complète : upload de documents (PDF/Word/Excel), recherche vectorielle avec ChromaDB, génération de réponses via LLM local Ollama. Optimisation RAG passant de 2min à <30s par requête.',
-            tech: ['React', 'TypeScript', 'Python', 'FastAPI', 'LangChain', 'ChromaDB', 'Ollama', 'Docker', 'WebSocket', 'Node.js'],
-            metrics: [
-                { label: 'Latence', value: '<30s' },
-                { label: 'Services', value: '4' },
-                { label: 'Perf.', value: '-75%' },
-            ],
-            impact: 'Réduction de 75% du temps de requête grâce au chunking et optimisation du context window',
-            image: '/projects/memoclass-rag.png',
-            github: 'https://github.com/Alphonso0606/edu-rag-mcp.git',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_machinelearning-rag-ai-activity-7418805010077159424-fZ59?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-accent-purple to-accent-cyan',
-            featured: true,
-        },
-        {
-            id: 7,
-            title: 'Todo App - Spring Boot + Thymeleaf',
-            category: 'Backend Architecture',
-            description: 'Mini API de gestion de tâches avec architecture en couches : Model, Repository, Service, Controller et interface web Thymeleaf.',
-            longDescription: 'Application web Java complète illustrant les piliers de Spring Boot : POO, injection de dépendances, annotations Spring, couche données en mémoire avec Optional et Stream API, et interface web rendue côté serveur avec Thymeleaf.',
-            tech: ['Java', 'Spring Boot', 'Thymeleaf', 'Spring MVC', 'Maven'],
-            metrics: [
-                { label: 'Couches', value: '4' },
-                { label: 'Endpoints', value: '4' },
-                { label: 'Stack', value: 'MVC' },
-            ],
-            impact: 'Démonstration complète des patterns Spring Boot : DI, Repository pattern et rendu serveur avec Thymeleaf',
-            image: '/projects/todo-spring.png',
-            github: 'https://github.com/Alphonso0606/TODO.git',
-            demo: 'https://todo-production-92e2.up.railway.app/',
-            color: 'from-accent-green to-secondary',
-            featured: true,
-        },
-        {
-            id: 8,
-            title: 'Portfolio Ingénieur Civil - Next.js 3D',
-            category: 'Full-Stack Development',
-            description: 'Portfolio professionnel avec visualisations 3D, animations Framer Motion et architecture prête pour CMS headless.',
-            longDescription: 'Application Next.js 14 avec App Router, Three.js pour les modèles 3D interactifs, smooth scrolling Lenis, et abstraction API permettant de basculer entre données locales et CMS (Sanity/Strapi) sans modifier le code.',
-            tech: ['Next.js 14', 'TypeScript', 'Three.js', 'Framer Motion', 'GSAP', 'Tailwind CSS', 'Lenis', 'Vercel'],
-            metrics: [
-                { label: 'Sections', value: '6' },
-                { label: 'Stack', value: '3D' },
-                { label: 'Deploy', value: 'Vercel' },
-            ],
-            impact: 'Architecture modulaire prête pour CMS headless avec bascule locale/API sans modification de code',
-            image: '/projects/portfolio-civil.png',
-            github: 'https://github.com/Alphonso0606/portefolio-user-tite.git',
-            demo: 'https://portefolio-user-tite.vercel.app/',
-            color: 'from-accent-cyan to-accent-green',
-            featured: false,
-        },
-        {
-            id: 9,
-            title: 'CNN Classification MNIST - Deep Learning',
-            category: 'AI & Machine Learning',
-            description: 'Réseau de neurones convolutif (CNN) pour la reconnaissance de chiffres manuscrits avec TensorFlow/Keras.',
-            longDescription: 'Modèle CNN avec 2 couches convolutives, max pooling, dropout et dense layers. Architecture optimisée : Conv2D(32) → MaxPooling → Conv2D(64) → MaxPooling → Flatten → Dense(128) → Dropout(0.5) → Softmax(10). Early stopping pour éviter le surapprentissage.',
-            tech: ['TensorFlow', 'Keras', 'Python', 'NumPy', 'Pandas', 'Matplotlib', 'Seaborn', 'OpenCV'],
-            metrics: [
-                { label: 'Accuracy', value: '98%+' },
-                { label: 'Dataset', value: '70K' },
-                { label: 'Epochs', value: '<20' },
-            ],
-            impact: 'Reconnaissance de chiffres manuscrits avec 98%+ de précision grâce à l\'architecture CNN optimisée',
-            image: '/projects/cnn-mnist.png',
-            github: 'https://colab.research.google.com/drive/1L3s030oZNCyL64MLnbkB8heYL8upJ9bb?usp=sharing',
-            color: 'from-accent-purple to-primary',
-            featured: true,
-        },
-        {
-            id: 10,
-            title: 'Détection de Tumeurs Cérébrales - CNN Médical',
-            category: 'AI & Machine Learning',
-            description: 'Classification automatisée de tumeurs cérébrales (gliome, méningiome, hypophyse) à partir d\'IRM avec deep learning.',
-            longDescription: 'Système de diagnostic assisté par CNN pour classifier 4 types de tumeurs cérébrales à partir d\'images IRM. Pipeline complet : recadrage automatique, normalisation, augmentation de données, architecture CNN profonde (5 couches Conv2D), callbacks (EarlyStopping, ReduceLROnPlateau), évaluation avec courbes ROC multi-classes.',
-            tech: ['TensorFlow', 'Keras', 'Python', 'OpenCV', 'NumPy', 'Matplotlib', 'Seaborn', 'Scikit-learn'],
-            metrics: [
-                { label: 'Accuracy', value: '95%+' },
-                { label: 'Classes', value: '4' },
-                { label: 'Images', value: '3K+' },
-            ],
-            impact: 'Diagnostic automatisé de tumeurs cérébrales avec 95%+ de précision pour assister les radiologues dans l\'analyse IRM',
-            image: '/projects/brain-tumor-cnn-fixed.png',
-            github: 'https://colab.research.google.com/drive/18epU57kBP_OWAPWbSAsm5D35PqMnRDXx?usp=sharing',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_ia-deeplearning-santaez-activity-7334334049819283456-eAaH?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-secondary to-accent-purple',
-            featured: true,
-        },
-        {
-            id: 11,
-            title: 'SOC Lab - Détection de Malware avec Wazuh & Sysmon',
-            category: 'Cybersecurity & Monitoring',
-            description: 'Architecture de détection de menaces comportementales avec SIEM Wazuh, télémétrie avancée Sysmon et corrélation d\'événements.',
-            longDescription: 'Lab cybersécurité complet simulant un SOC : déploiement Wazuh Manager (Ubuntu) + Agent + Sysmon (Windows) sous VMware. Pipeline de détection : collecte logs avancés (création processus, connexions réseau, registre), analyse comportementale, corrélation multi-événements, alerting automatique (brute force, PowerShell suspect). Architecture agent → manager → indexer (OpenSearch).',
-            tech: ['Wazuh', 'Sysmon', 'OpenSearch', 'VMware', 'Ubuntu', 'Windows Server', 'PowerShell', 'SIEM', 'Blue Team'],
-            metrics: [
-                { label: 'Detection Rate', value: '95%+' },
-                { label: 'Log Sources', value: '10+' },
-                { label: 'MTTR', value: '<5min' },
-            ],
-            impact: 'Détection comportementale de menaces avec corrélation automatique d\'événements et réduction du temps de réponse à <5min',
-            image: '/projects/wazuh-soc.png',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_cybersaezcuritaez-blueteam-soc-activity-7433320541085884416-QxwQ?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-accent-purple to-secondary',
-            featured: true,
-        },
-        {
-            id: 12,
-            title: 'Pipeline ML - Détection de Malwares EMBER 2018',
-            category: 'AI & Machine Learning',
-            description: 'Pipeline complet de détection de malwares par analyse statique de fichiers PE, entraîné sur 600 000 samples réels du benchmark EMBER 2018.',
-            longDescription: 'Pipeline end-to-end : extraction de 36 features PE (entropie, imports, sections, ratios dérivés), preprocessing sans data leakage, validation croisée stratifiée 5 folds, LightGBM avec threshold calibré par F2-score sous contrainte FPR, analyse SHAP pour l\'explainabilité. AUC-ROC 0.984, recall malwares 96%, 1.98% de faux négatifs sur 10 000 samples de test.',
-            tech: ['Python', 'LightGBM', 'SHAP', 'Scikit-learn', 'Pandas', 'NumPy', 'Google Colab', 'EMBER 2018'],
-            metrics: [
-                { label: 'AUC-ROC', value: '0.984' },
-                { label: 'Recall', value: '96%' },
-                { label: 'Samples', value: '600K' },
-            ],
-            impact: 'Détection statique de malwares avec 96% de recall et pipeline production-ready avec calibration du threshold selon les contraintes métier SOC',
-            image: '/projects/roc_curve.png',
-            github: 'https://colab.research.google.com/drive/1qqyyw1_0NfpiyOQLIOUsvQbYe3_U7sxB?usp=sharing',
-            demo: 'https://www.linkedin.com/posts/alphonse-sorel-evini-ngoua-0a62582aa_machinelearning-cybersecurity-malwaredetection-activity-7436305984085647360-G8fl?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEpug34B2ttbubTWE9m-vDY3doU8IXZXxZ4',
-            color: 'from-accent-green to-accent-purple',
-            featured: true,
-        },
-    ];
-
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.2,
-            },
-        },
-    };
+    const [domain, setDomain] = useState<Domain | 'all'>('all');
+    const featured = projects.filter((p) => p.featured);
+    const rest = useMemo(
+        () => projects.filter((p) => !p.featured && (domain === 'all' || p.domain === domain)),
+        [domain],
+    );
+    const counts = useMemo(() => {
+        const c: Record<string, number> = { all: projects.filter((p) => !p.featured).length };
+        projects.filter((p) => !p.featured).forEach((p) => (c[p.domain] = (c[p.domain] ?? 0) + 1));
+        return c;
+    }, []);
 
     return (
-        <section id="projects" className="section-padding relative">
-            <div className="section-container">
-                {/* Section Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="text-center mb-16"
-                >
-                    <div className="inline-block mb-4">
-            <span className="font-mono text-sm text-primary px-4 py-2 bg-primary/10 rounded-full">
-              &lt;Portfolio /&gt;
-            </span>
+        <section id="projets" className="py-24 md:py-32">
+            <div className="page">
+                <SectionHead index="01" kicker="Réalisations" title={<>Ce que j'ai <em className="text-gold">construit</em></>}>
+                    {projects.length} projets, de l'IA générative à l'infrastructure réseau. Chacun part de la même
+                    question : comment le système fonctionne-t-il vraiment ?
+                </SectionHead>
+
+                <div className="space-y-24 md:space-y-32">
+                    {featured.map((p, i) => (
+                        <Featured key={p.slug} project={p} flip={i % 2 === 1} />
+                    ))}
+                </div>
+
+                <div className="mt-28">
+                    <div className="mb-10 flex flex-col gap-6 border-b border-violet-line pb-6 md:flex-row md:items-end md:justify-between">
+                        <h3 className="font-display text-3xl">Autres réalisations</h3>
+                        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrer par domaine">
+                            {(['all', ...Object.keys(DOMAINS)] as (Domain | 'all')[]).filter((d) => counts[d]).map((d) => (
+                                <button
+                                    key={d}
+                                    role="tab"
+                                    aria-selected={domain === d}
+                                    onClick={() => setDomain(d)}
+                                    className={`border px-3 py-1.5 text-sm transition-colors ${
+                                        domain === d
+                                            ? 'border-gold bg-gold text-ink'
+                                            : 'border-violet-line text-paper-muted hover:border-blue hover:text-paper'
+                                    }`}
+                                >
+                                    {d === 'all' ? 'Tout' : DOMAINS[d]}
+                                    <span className="ml-1.5 font-mono text-[11px] opacity-70">{counts[d]}</span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                    <h2 className="text-display-md font-bold mb-6">
-                        <span className="gradient-text">Systèmes</span> & Projets
-                    </h2>
-                    <p className="text-xl text-text-secondary max-w-3xl mx-auto">
-                        De l'infrastructure réseau aux applications distribuées,
-                        découvrez comment je conçois des systèmes robustes et scalables.
+
+                    <motion.div layout className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                        <AnimatePresence mode="popLayout">
+                            {rest.map((p) => (
+                                <Compact key={p.slug} project={p} />
+                            ))}
+                        </AnimatePresence>
+                    </motion.div>
+
+                    <p className="mt-12 text-sm text-paper-muted">
+                        Code et notebooks sur{' '}
+                        <a className="link" href="https://github.com/Alphonso0606?tab=repositories" target="_blank" rel="noopener noreferrer">
+                            github.com/Alphonso0606
+                        </a>
+                        .
                     </p>
-                </motion.div>
-
-                {/* Featured Projects */}
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="space-y-8 mb-16"
-                >
-                    {projects
-                        .filter((p) => p.featured)
-                        .map((project, index) => (
-                            <ProjectCard key={project.id} project={project} index={index} featured />
-                        ))}
-                </motion.div>
-
-                {/* Other Projects Grid */}
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-8"
-                >
-                    {projects
-                        .filter((p) => !p.featured)
-                        .map((project, index) => (
-                            <ProjectCard key={project.id} project={project} index={index} />
-                        ))}
-                </motion.div>
-
-                {/* View All Projects CTA */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 }}
-                    className="text-center mt-16"
-                >
-                    <a
-                        href="https://github.com/Alphonso0606?tab=repositories"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 btn-secondary group"
-                    >
-                        <Github className="group-hover:rotate-12 transition-transform" size={20} />
-                        Voir tous les projets sur GitHub
-                        <ExternalLink size={16} />
-                    </a>
-                </motion.div>
+                </div>
             </div>
         </section>
     );

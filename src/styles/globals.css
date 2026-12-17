@@ -1,255 +1,107 @@
-/* Import JetBrains Mono and Inter from Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-    :root {
-        /* Color System */
-        --color-primary: 10 132 255;
-        --color-primary-dark: 0 102 204;
-        --color-primary-light: 93 176 255;
-
-        --color-secondary: 255 107 53;
-        --color-secondary-dark: 229 74 26;
-        --color-secondary-light: 255 149 113;
-
-        --color-dark: 13 17 23;
-        --color-dark-100: 22 27 34;
-        --color-dark-200: 28 33 40;
-        --color-dark-300: 45 51 59;
-
-        --color-accent-cyan: 0 245 212;
-        --color-accent-purple: 157 78 221;
-        --color-accent-green: 6 255 165;
-
-        --color-text-primary: 230 237 243;
-        --color-text-secondary: 145 152 161;
-        --color-text-muted: 110 118 129;
-
-        /* Spacing */
-        --section-padding: 8rem;
-
-        /* Z-index layers */
-        --z-background: -1;
-        --z-base: 0;
-        --z-elevated: 10;
-        --z-navigation: 100;
-        --z-modal: 1000;
-    }
-
     html {
         scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
     }
 
     body {
-        @apply bg-dark text-text-primary font-sans antialiased;
+        @apply bg-ink text-paper font-sans antialiased;
         overflow-x: hidden;
     }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-    }
-
-    ::-webkit-scrollbar-track {
-        @apply bg-dark-100;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        @apply bg-primary/30 rounded-full;
-        transition: background 0.3s ease;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        @apply bg-primary/50;
-    }
-
-    /* Selection */
     ::selection {
-        @apply bg-primary/30 text-text-primary;
+        background: rgba(212, 165, 44, 0.35);
+        color: #fff;
+    }
+
+    :focus-visible {
+        outline: 2px solid #1677FF;
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }
 
 @layer components {
-    /* Section Container */
-    .section-container {
-        @apply max-w-7xl mx-auto px-6 md:px-8 lg:px-12;
+    .page {
+        @apply max-w-page mx-auto px-5 md:px-10;
     }
 
-    /* Gradient Text */
-    .gradient-text {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent-cyan to-secondary;
-    }
-
-    /* Glass Morphism */
-    .glass {
-        @apply bg-dark-100/50 backdrop-blur-xl border border-dark-300/50;
-    }
-
-    /* Glow Effect */
-    .glow-primary {
-        box-shadow:
-                0 0 20px rgba(var(--color-primary), 0.3),
-                0 0 40px rgba(var(--color-primary), 0.1);
-    }
-
-    .glow-secondary {
-        box-shadow:
-                0 0 20px rgba(var(--color-secondary), 0.3),
-                0 0 40px rgba(var(--color-secondary), 0.1);
-    }
-
-    /* Card Styles */
-    .card {
-        @apply glass rounded-2xl p-6 transition-all duration-300;
-    }
-
-    .card-hover {
-        @apply hover:scale-[1.02] hover:shadow-glow-primary hover:border-primary/30;
-    }
-
-    /* Button Styles */
-    .btn-primary {
-        @apply px-6 py-3 bg-primary text-white rounded-lg font-medium
-        transition-all duration-300 hover:bg-primary-dark
-        hover:shadow-glow-primary hover:scale-105;
-    }
-
-    .btn-secondary {
-        @apply px-6 py-3 bg-transparent border-2 border-primary text-primary
-        rounded-lg font-medium transition-all duration-300
-        hover:bg-primary hover:text-white hover:shadow-glow-primary;
-    }
-
-    /* Code Block */
-    .code-block {
-        @apply bg-dark-200 rounded-lg p-4 font-mono text-sm border border-dark-300;
-    }
-
-    /* Network Grid Background */
-    .network-bg {
+    /* Trame de plan d'architecte : grille fine + grille majeure */
+    .blueprint {
         background-image:
-                linear-gradient(rgba(var(--color-primary), 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(var(--color-primary), 0.03) 1px, transparent 1px);
-        background-size: 50px 50px;
+            linear-gradient(rgba(22, 119, 255, 0.07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(22, 119, 255, 0.07) 1px, transparent 1px),
+            linear-gradient(rgba(22, 119, 255, 0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(22, 119, 255, 0.035) 1px, transparent 1px);
+        background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
     }
 
-    /* Diagonal Section */
-    .diagonal-section::before {
+    /* Étiquette technique façon cartouche */
+    .label {
+        @apply font-mono text-[11px] uppercase tracking-[0.18em] text-paper-faint;
+    }
+
+    .rule {
+        @apply h-px w-full bg-violet-line;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition-colors duration-200;
+    }
+
+    .btn-gold {
+        @apply btn bg-gold text-ink hover:bg-gold-light;
+    }
+
+    .btn-line {
+        @apply btn border border-violet-line text-paper hover:border-blue hover:text-blue-light;
+    }
+
+    .link {
+        @apply text-blue-light underline decoration-blue/40 underline-offset-4 hover:decoration-blue-light transition-colors;
+    }
+
+    /* Coins de cadrage (repères de plan) */
+    .corners {
+        position: relative;
+    }
+    .corners::before,
+    .corners::after {
         content: '';
-        @apply absolute top-0 left-0 right-0 h-24 bg-dark-100;
-        transform: skewY(-2deg);
-        transform-origin: top left;
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-color: #D4A52C;
+        pointer-events: none;
     }
-}
-
-@layer utilities {
-    /* Text Styles */
-    .text-display-xl {
-        @apply text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight;
+    .corners::before {
+        top: -1px;
+        left: -1px;
+        border-top-width: 1px;
+        border-left-width: 1px;
     }
-
-    .text-display-lg {
-        @apply text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight;
-    }
-
-    .text-display-md {
-        @apply text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight;
-    }
-
-    /* Layout Utilities */
-    .section-padding {
-        @apply py-16 md:py-24 lg:py-32;
+    .corners::after {
+        bottom: -1px;
+        right: -1px;
+        border-bottom-width: 1px;
+        border-right-width: 1px;
     }
 
-    /* Animation Delays */
-    .delay-100 {
-        animation-delay: 100ms;
-    }
-
-    .delay-200 {
-        animation-delay: 200ms;
-    }
-
-    .delay-300 {
-        animation-delay: 300ms;
-    }
-
-    .delay-400 {
-        animation-delay: 400ms;
-    }
-
-    .delay-500 {
-        animation-delay: 500ms;
-    }
-}
-
-/* Custom Animations */
-@keyframes scanline {
-    0% {
-        transform: translateY(-100%);
-    }
-    100% {
-        transform: translateY(100%);
-    }
-}
-
-@keyframes glitch {
-    0%, 100% {
-        transform: translate(0);
-    }
-    20% {
-        transform: translate(-2px, 2px);
-    }
-    40% {
-        transform: translate(-2px, -2px);
-    }
-    60% {
-        transform: translate(2px, 2px);
-    }
-    80% {
-        transform: translate(2px, -2px);
-    }
-}
-
-@keyframes typing {
-    from {
-        width: 0;
-    }
-    to {
-        width: 100%;
-    }
-}
-
-@keyframes blink {
-    50% {
-        border-color: transparent;
-    }
-}
-
-/* Particle Animation */
-@keyframes particle-float {
-    0%, 100% {
-        transform: translate(0, 0);
-    }
-    25% {
-        transform: translate(10px, -10px);
-    }
-    50% {
-        transform: translate(-5px, -20px);
-    }
-    75% {
-        transform: translate(-10px, -10px);
-    }
-}
-
-/* Loading Spinner */
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+    .field {
+        @apply w-full bg-ink-100 border border-violet-line px-4 py-3 text-sm text-paper placeholder:text-paper-faint
+               focus:border-blue focus:outline-none transition-colors disabled:opacity-50;
     }
 }
